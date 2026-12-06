@@ -1,7 +1,7 @@
 #!/bin/bash
 ##Script installs ubuntu on the zfs file system with snapshot rollback at boot. Options include encryption and headless remote unlocking.
 ##Script: https://github.com/Sithuk/ubuntu-server-zfsbootmenu
-##Script date: 2026-06-24
+##Script date: 2026-12-06
 
 # shellcheck disable=SC2317  # Don't warn about unreachable commands in this file
 
@@ -63,7 +63,7 @@ quiet_boot="yes" #Set to "no" to show boot sequence.
 ethprefix="e" #First letter of ethernet interface. Used to identify ethernet interface to setup networking in new install.
 install_log="ubuntu_setup_zfs_root.log" #Installation log filename.
 log_loc="/var/log" #Installation log location.
-ipv6_apt_fix_live_iso="no" #Try setting to "yes" gif apt-get is slow in the ubuntu live iso. Doesn't affect ipv6 functionality in the new install.
+ipv6_apt_fix_live_iso="no" #Try setting to "yes" if apt-get is slow in the ubuntu live iso. Doesn't affect ipv6 functionality in the new install.
 remoteaccess_hostname="zbm" #Name to identify the zfsbootmenu system on the network.
 remoteaccess_ip_config="dhcp" #"dhcp", "dhcp,dhcp6", "dhcp6", or "static". Automatic (dhcp) or static IP assignment for zfsbootmenu remote access.
 remoteaccess_ip="192.168.0.222" #Remote access static IP address to connect to ZFSBootMenu. Not used for automatic IP configuration.
@@ -1797,42 +1797,43 @@ distroinstall(){
 	case "$distro_variant" in
 		server)	
 			##Server installation has a command line interface only.
-			##Minimal install: ubuntu-server-minimal
-			apt install --yes ubuntu-server
+			apt install --yes ubuntu-minimal ubuntu-standard ubuntu-server
 		;;
 		desktop)
 			##Ubuntu default desktop install has a full GUI environment.
 			##Minimal install: ubuntu-desktop-minimal
-			apt install --yes ubuntu-desktop
+			apt install --yes ubuntu-minimal ubuntu-standard ubuntu-desktop
 		;;
 		kubuntu)
 			##Ubuntu KDE plasma desktop install has a full GUI environment.
 			##Select sddm as display manager.
 			echo sddm shared/default-x-display-manager select sddm | debconf-set-selections
-			apt install --yes kubuntu-desktop
+			apt install --yes ubuntu-minimal ubuntu-standard kubuntu-desktop
 		;;
 		xubuntu)
 			##Ubuntu xfce desktop install has a full GUI environment.
 			##Select lightdm as display manager.
 			echo lightdm shared/default-x-display-manager select lightdm | debconf-set-selections
-			apt install --yes xubuntu-desktop
+			apt install --yes ubuntu-minimal ubuntu-standard xubuntu-desktop
 		;;
 		budgie)
 			##Ubuntu budgie desktop install has a full GUI environment.
 			##Select lightdm as display manager.
 			echo lightdm shared/default-x-display-manager select lightdm | debconf-set-selections
-			apt install --yes ubuntu-budgie-desktop
+			apt install --yes ubuntu-minimal ubuntu-standard ubuntu-budgie-desktop
 		;;
 		MATE)
 			##Ubuntu MATE desktop install has a full GUI environment.
 			##Select lightdm as display manager.
 			echo lightdm shared/default-x-display-manager select lightdm | debconf-set-selections
-			apt install --yes ubuntu-mate-desktop
+			apt install --yes ubuntu-minimal ubuntu-standard ubuntu-mate-desktop
 		;;
 		#cinnamon)
 		##ubuntucinnamon-desktop package unavailable in 22.04.
 		#	##Ubuntu cinnamon desktop install has a full GUI environment.
-		#	apt install --yes ubuntucinnamon-desktop
+		#	##Select lightdm as display manager.
+		#	echo lightdm shared/default-x-display-manager select lightdm | debconf-set-selections
+		#	apt install --yes ubuntu-minimal ubuntu-standard ubuntucinnamon-desktop
 		#;;
 		*)
 			echo "Ubuntu variant variable not recognised. Check ubuntu variant variable."
